@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Tournament 2025 Voting</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #0b0c10; color: #fff; text-align: center; padding: 20px; }
+    h1 { color: #66fcf1; }
+    select, button { padding: 10px; font-size: 16px; margin-top: 10px; width: 300px; }
+    .results { margin-top: 40px; text-align: left; max-width: 500px; margin-left: auto; margin-right: auto; display: none; }
+    .bar-container { margin-bottom: 15px; background: #1f2833; height: 25px; border-radius: 5px; overflow: hidden; }
+    .bar { background: #45a29e; height: 100%; width: 0%; transition: width 0.5s; }
+    .team-name { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Cyber Tournament 2025</h1>
+<h2>Vote for Your Favorite Team</h2>
+
+<select id="teamSelect">
+    <option value="">-- Select Team --</option>
+</select>
+<br>
+<button id="voteBtn">Vote Now</button>
+
+<div class="results" id="results">
+    <h2>Live Results</h2>
+</div>
+
+<script>
+const teams = [
+    "Cyber Sentinel Bangladesh",
+    "Team Bengal Hackers",
+    "Dhaka Cyber Warriors",
+    "Kolkata Cyber Defenders",
+    "Bangladesh Bug Hunters",
+    "Delhi Cyber Ninjas",
+    "Rajshahi Red Team",
+    "Mumbai Digital Force",
+    "Sylhet Cyber Shield",
+    "Chennai Cyber Squad"
+];
+
+// Initialize votes
+if (!localStorage.getItem("votes")) {
+    const votes = Array(teams.length).fill(0);
+    localStorage.setItem("votes", JSON.stringify(votes));
+}
+
+// Fill select options
+const select = document.getElementById("teamSelect");
+teams.forEach((team, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = team;
+    select.appendChild(option);
+});
+
+const resultsDiv = document.getElementById("results");
+
+function renderResults() {
+    const votes = JSON.parse(localStorage.getItem("votes"));
+    const totalVotes = votes.reduce((a,b)=>a+b,0);
+    resultsDiv.innerHTML = "<h2>Live Results</h2>";
+    
+    const maxVotes = Math.max(...votes) || 1; // For proportional bar length
+    
+    teams.forEach((team, i) => {
+        const barContainer = document.createElement("div");
+        barContainer.className = "bar-container";
+
+        const teamName = document.createElement("div");
+        teamName.className = "team-name";
+        teamName.textContent = team;
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        // Bar width proportional to votes (percentage), but hide exact vote number
+        bar.style.width = ((votes[i]/maxVotes)*100) + "%";
+
+        barContainer.appendChild(teamName);
+        barContainer.appendChild(bar);
+        resultsDiv.appendChild(barContainer);
+    });
+
+    resultsDiv.style.display = "block"; // Show results after voting
+}
+
+// Voting logic
+document.getElementById("voteBtn").addEventListener("click", () => {
+    if (localStorage.getItem("voted")) {
+        alert("✅ You have already voted!");
+        renderResults();
+        return;
+    }
+    const selectedTeam = select.value;
+    if (selectedTeam === "") {
+        alert("Please select a team to vote!");
+        return;
+    }
+    const votes = JSON.parse(localStorage.getItem("votes"));
+    votes[selectedTeam]++;
+    localStorage.setItem("votes", JSON.stringify(votes));
+    localStorage.setItem("voted", "yes");
+    alert("✅ Thank you for voting!");
+    renderResults();
+});
+
+// Show results if already voted
+if (localStorage.getItem("voted")) {
+    renderResults();
+}
+</script>
+</body>
+</html>
